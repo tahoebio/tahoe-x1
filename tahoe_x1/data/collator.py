@@ -184,10 +184,12 @@ class DataCollator(DefaultDataCollator):
                 )
             if isinstance(example["genes"], list):
                 example["genes"] = torch.as_tensor(example["genes"])
-            example["genes"] = torch.squeeze(example["genes"])
+            example["genes"] = torch.atleast_1d(torch.squeeze(example["genes"]))
             if isinstance(example["expressions"], list):
                 example["expressions"] = torch.as_tensor(example["expressions"])
-            example["expressions"] = torch.squeeze(example["expressions"])
+            example["expressions"] = torch.atleast_1d(
+                torch.squeeze(example["expressions"]),
+            )
         if len(self.reserve_keys) > 0:
             assert all(key in examples[0] for key in self.reserve_keys), (
                 f"reserve_keys must be a subset of the keys in the examples. "
@@ -507,6 +509,8 @@ def binning(
     return_np = not (isinstance(row, torch.Tensor))
     if not isinstance(row, torch.Tensor):
         row = torch.as_tensor(row)
+    if row.numel() == 0:
+        return row.numpy().astype(dtype) if return_np else row
     GRADES = torch.linspace(0, 1, n_bins - 1, dtype=torch.float32, requires_grad=False)
     if row.min() <= 0:
         non_zero_ids = row.nonzero()
