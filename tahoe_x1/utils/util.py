@@ -52,6 +52,10 @@ def load_model(
     ):
         # we need to modify the model and collator config accordingly
         collator_config["use_chem_token"] = False
+        collator_config["keep_first_n_tokens"] = max(
+            1,
+            collator_config.get("keep_first_n_tokens", 2) - 1,
+        )
         del model_config["chemical_encoder"]
         del collator_config["drug_to_id_path"]
         strict = False
