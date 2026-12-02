@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 import anndata as ad
 import numpy as np
-import pandas as pd
+import pyarrow as pa
 import pytest
 from omegaconf import OmegaConf
 
@@ -19,7 +19,7 @@ def test_download_creates_output_directory(tmp_path, monkeypatch):
     data.write_h5ad(reference)
 
     obs = Mock()
-    obs.read.return_value.concat.return_value.to_pandas.return_value = pd.DataFrame(
+    obs.read.return_value.concat.return_value = pa.table(
         {
             "is_primary_data": [True, True],
             "soma_joinid": [0, 1],
@@ -27,7 +27,7 @@ def test_download_creates_output_directory(tmp_path, monkeypatch):
         },
     )
     var = Mock()
-    var.read.return_value.concat.return_value.to_pandas.return_value = pd.DataFrame(
+    var.read.return_value.concat.return_value = pa.table(
         {
             "feature_id": ["ENSG000001"],
             "n_measured_obs": [2],
