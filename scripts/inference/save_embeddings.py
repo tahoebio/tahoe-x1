@@ -91,7 +91,7 @@ def main(cfg: DictConfig) -> None:
 
     os.makedirs(cfg.paths.output_dir, exist_ok=True)
 
-    total_rows = len(ds)
+    total_rows = None if cfg.dataset.streaming else len(ds)
     row_count = 0
     shard_idx = 0
     writer = None
