@@ -196,7 +196,7 @@ class CountDataset(torch.utils.data.Dataset):
         genes = self.gene_ids[nonzero_idx]
         if self.add_cls_token:
             genes = np.insert(genes, 0, self.cls_token_id)
-            values = np.insert(values, 0, self.pad_value)
+            values = np.insert(values.astype(np.float32, copy=False), 0, self.pad_value)
         return {
             "id": idx,
             "genes": torch.tensor(genes, dtype=torch.long),
