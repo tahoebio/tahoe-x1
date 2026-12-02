@@ -171,7 +171,7 @@ def main(cfg: DictConfig) -> None:
         cfg.huggingface.vocab_path,
     )
     vocab = GeneVocab.from_file(vocab_file)
-    num_chunks = cfg.huggingface.get("num_chunks", 10)
+    num_chunks = min(cfg.huggingface.get("num_chunks", 10), len(adata_files))
     chunks = np.array_split(adata_files, num_chunks)
 
     for i, chunk in enumerate(chunks):
