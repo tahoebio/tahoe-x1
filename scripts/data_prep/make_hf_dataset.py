@@ -6,6 +6,7 @@ import os
 from typing import Dict, Generator, List, Optional
 
 import datasets
+import h5py
 import numpy as np
 import pandas as pd
 import scanpy as sc
@@ -79,11 +80,28 @@ def dataset_generator(
         if filter_genes_kwargs:
             sc.pp.filter_genes(adata, **filter_genes_kwargs)
 
+        obs_idx: slice | pd.Series = slice(None)
         if obs_filter:
             filter_key = obs_filter.get("key")
             filter_value = obs_filter.get("value")
             if filter_key and filter_value:
-                adata = adata[adata.obs[filter_key] == filter_value]
+                obs_idx = adata.obs[filter_key] == filter_value
+
+        gene_token_ids = np.array(
+            [
+                vocab[gene] if gene in vocab else -1
+                for gene in adata.var.reset_index()[gene_col]
+            ],
+            dtype=np.int64,
+        )
+        in_vocab = gene_token_ids >= 0
+        # Older backed AnnData rejects nested views. Older dense HDF5 readers
+        # also reject fancy indexing on both axes, so select those genes after reading.
+        dense_with_obs_filter = not isinstance(obs_idx, slice) and isinstance(
+            adata.X, h5py.Dataset
+        )
+        var_idx = slice(None) if dense_with_obs_filter else in_vocab
+        adata = adata[obs_idx, var_idx]
 
         base_obs = adata.obs.copy()
         if add_obs_index:
@@ -124,14 +142,10 @@ def dataset_generator(
             )
 
         assert base_obs.shape[0] == adata.obs.shape[0]
-        adata.var.reset_index(inplace=True)
-        adata.var["id_in_vocab"] = [
-            vocab[gene] if gene in vocab else -1 for gene in adata.var[gene_col]
-        ]
-        adata = adata[:, adata.var["id_in_vocab"] >= 0]
-        gene_token_ids = np.array(adata.var["id_in_vocab"])
         count_matrix = adata.X
         if isinstance(count_matrix, np.ndarray):
+            if dense_with_obs_filter:
+                count_matrix = count_matrix[:, in_vocab]
             count_matrix = csr_matrix(count_matrix)
         elif isinstance(count_matrix, csc_matrix):
             count_matrix = count_matrix.tocsr()
@@ -140,7 +154,7 @@ def dataset_generator(
 
         count_dataset = CountDataset(
             count_matrix,
-            gene_token_ids,
+            gene_token_ids[in_vocab],
             add_cls_token=add_cls_token,
             cls_token_id=vocab[cls_token] if add_cls_token else None,
             pad_value=pad_value if add_cls_token else None,
