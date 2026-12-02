@@ -64,7 +64,8 @@ def process_data(
     )
 
     with Pool(initializer=init_worker, processes=num_proc) as pool:
-        pool.imap_unordered(convert_to_mds, arg_tuples)
+        for _ in pool.imap_unordered(convert_to_mds, arg_tuples):
+            pass
         pool.close()
         pool.join()
 
