@@ -106,8 +106,11 @@ def dataset_generator(
                     metadata_df.loc[:, right_key].astype(str).str.strip()
                 )
                 metadata_df = metadata_df.drop_duplicates(subset=right_key)
+                # Keep fields already present in the H5AD when adding metadata.
                 columns = [right_key] + [
-                    col for col in meta_source["columns"] if col != right_key
+                    col
+                    for col in meta_source["columns"]
+                    if col != right_key and col not in base_obs.columns
                 ]
                 base_obs = base_obs.merge(
                     metadata_df[columns],
