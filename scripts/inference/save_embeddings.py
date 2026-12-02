@@ -44,7 +44,6 @@ def main(cfg: DictConfig) -> None:
         mask_value=coll_cfg.mask_value,
         max_length=cfg.data.max_length,
         sampling=coll_cfg.sampling,
-        data_style="pcpt",
         num_bins=coll_cfg.get("num_bins", 51),
         right_binning=coll_cfg.get("right_binning", False),
         reserve_keys=cfg.data.reserve_keys,
