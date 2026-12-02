@@ -119,9 +119,8 @@ def dataset_generator(
                     if col not in obs_metadata_columns:
                         obs_metadata_columns.append(col)
         if obs_metadata_columns:
-            base_obs.loc[:, obs_metadata_columns] = (
-                base_obs.loc[:, obs_metadata_columns].astype(str).fillna("")
-            )
+            columns = list(obs_metadata_columns)
+            base_obs[columns] = base_obs[columns].astype("string").fillna("")
 
         assert base_obs.shape[0] == adata.obs.shape[0]
         adata.var.reset_index(inplace=True)
