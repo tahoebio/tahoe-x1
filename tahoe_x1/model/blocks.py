@@ -273,9 +273,7 @@ class TXEncoder(nn.Module):
                 ~attention_mask,
                 torch.finfo(total_embs.dtype).min,
             )  # Matrix with -inf at the place of masked values and 0 elsewhere
-            attn_bias = attn_bias.unsqueeze(0).unsqueeze(
-                1,
-            )  # Broadcastable to (B,H, S_Q, S_K) dimensions
+            attn_bias = attn_bias.unsqueeze(1)  # (B, 1, S_Q, S_K)
 
             if (
                 key_padding_mask is not None
