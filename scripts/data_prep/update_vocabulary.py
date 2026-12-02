@@ -18,9 +18,12 @@ logging.basicConfig(
 
 
 def main(cfg: DictConfig):
-    adata_reference = sc.read_h5ad(cfg.vocab.reference_adata)
     vocab_col = cfg.vocab.use_col
-    id_to_gene = dict(zip(adata_reference.var[vocab_col], adata_reference.var.index))
+    adata_reference = sc.read_h5ad(cfg.vocab.reference_adata, backed="r")
+    try:
+        id_to_gene = dict(zip(adata_reference.var[vocab_col], adata_reference.var.index))
+    finally:
+        adata_reference.file.close()
     id_to_gene_path = os.path.join(
         cfg.vocab.output_root,
         cfg.vocab.id_to_gene_output_file,

@@ -36,8 +36,11 @@ def main(cfg: DictConfig) -> None:
         (cell_metadata["is_primary_data"]) & (cell_metadata["suspension_type"] != "na")
     ]["soma_joinid"].tolist()
     log.info(f"Number of unique cells in {census_version} data: {len(obs_coords)}")
-    adata_reference = sc.read_h5ad(cfg.vocab.reference_adata)
-    reference_ids = adata_reference.var[cfg.vocab.use_col]
+    adata_reference = sc.read_h5ad(cfg.vocab.reference_adata, backed="r")
+    try:
+        reference_ids = adata_reference.var[cfg.vocab.use_col]
+    finally:
+        adata_reference.file.close()
     cellxgene_ids = gene_metadata[
         (gene_metadata["n_measured_obs"] >= cfg.cellxgene.min_gene_measured_obs)
         & (gene_metadata["nnz"] >= cfg.cellxgene.min_gene_nnz)
