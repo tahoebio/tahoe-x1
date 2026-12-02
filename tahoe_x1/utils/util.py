@@ -132,7 +132,7 @@ def loader_from_adata(
         drop_last=False,
         num_workers=num_workers,
         pin_memory=True,
-        prefetch_factor=prefetch_factor,
+        prefetch_factor=prefetch_factor if num_workers > 0 else None,
     )
 
     return data_loader
