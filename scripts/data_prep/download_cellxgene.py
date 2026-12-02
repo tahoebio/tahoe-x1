@@ -50,6 +50,7 @@ def main(cfg: DictConfig) -> None:
     chunk_size: int = cfg.cellxgene.chunk_size
     dataset_size: int = len(obs_coords)
     min_count_per_gene: int = cfg.cellxgene.min_count_per_gene
+    os.makedirs(cfg.cellxgene.output_root, exist_ok=True)
 
     with cellxgene_census.open_soma(census_version=census_version) as census:
         for chunk_id, chunk_indices in tqdm(
