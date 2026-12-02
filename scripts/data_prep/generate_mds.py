@@ -81,8 +81,7 @@ def each_task(
     min_length: Optional[int],
 ) -> Iterable[Tuple[str, str, dict, str, Tuple[str], Optional[int]]]:
     for dataset_path in get_files(dataset_root_path):
-        arrow_path = dataset_path.split(dataset_root_path)[1]
-        chunk_suffix = arrow_path.split("-")[1]
+        chunk_suffix = Path(dataset_path).name.split("-")[1]
         sub_out_root = f"{out_root}/chunk_{chunk_suffix}"
         yield sub_out_root, dataset_path, columns, compression, hashes, min_length
 
