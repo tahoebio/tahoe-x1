@@ -26,15 +26,13 @@ def main(cfg: DictConfig) -> None:
     census_version: str = cfg.cellxgene.version
     with cellxgene_census.open_soma(census_version=census_version) as census:
         cell_metadata = census["census_data"]["homo_sapiens"].obs.read(
-            column_names=["is_primary_data", "soma_joinid", "suspension_type"],
+            column_names=["soma_joinid"],
+            value_filter="is_primary_data == True and suspension_type != 'na'",
         )
+        obs_coords = cell_metadata.concat()["soma_joinid"].to_pylist()
         gene_metadata = census["census_data"]["homo_sapiens"].ms["RNA"].var.read()
         gene_metadata = gene_metadata.concat().to_pandas()
-        cell_metadata = cell_metadata.concat().to_pandas()
 
-    obs_coords = cell_metadata[
-        (cell_metadata["is_primary_data"]) & (cell_metadata["suspension_type"] != "na")
-    ]["soma_joinid"].tolist()
     log.info(f"Number of unique cells in {census_version} data: {len(obs_coords)}")
     adata_reference = sc.read_h5ad(cfg.vocab.reference_adata)
     reference_ids = adata_reference.var[cfg.vocab.use_col]
