@@ -130,12 +130,10 @@ def main(cfg: DictConfig) -> None:
             cells = batch["cell_line_id"]
             barcodes = batch["BARCODE_SUB_LIB_ID"]
 
-            # Compute CLS embeddings
-            ids = batch["gene"].to(device)
-            expr = batch["expr"].to(device)
-            mask = ~ids.eq(coll_cfg.pad_token_id)
-            embs = model.model._encode(ids, expr, src_key_padding_mask=mask)
-            cls_np = embs[:, 0, :].cpu().numpy()
+            model_inputs = {
+                key: batch[key].to(device) for key in ("gene", "expr", "gen_mask")
+            }
+            cell_embeddings = model(model_inputs)["cell_emb"].cpu().numpy()
 
             # Build and write Arrow Table
             table = pa.Table.from_pydict(
@@ -144,7 +142,7 @@ def main(cfg: DictConfig) -> None:
                     "sample": samples,
                     "cell_line": cells,
                     "BARCODE_SUB_LIB_ID": barcodes,
-                    "tx-70m-merged": [list(r) for r in cls_np],
+                    "tx-70m-merged": [list(r) for r in cell_embeddings],
                 },
                 schema=schema,
             )
