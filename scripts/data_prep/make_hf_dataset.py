@@ -118,6 +118,10 @@ def dataset_generator(
                 for col in meta_source["columns"]:
                     if col not in obs_metadata_columns:
                         obs_metadata_columns.append(col)
+        reserved_columns = {"id", "genes", "expressions"}.intersection(obs_metadata_columns)
+        if reserved_columns:
+            names = ", ".join(sorted(reserved_columns))
+            raise ValueError(f"Observation metadata uses reserved export columns: {names}")
         if obs_metadata_columns:
             base_obs.loc[:, obs_metadata_columns] = (
                 base_obs.loc[:, obs_metadata_columns].astype(str).fillna("")
