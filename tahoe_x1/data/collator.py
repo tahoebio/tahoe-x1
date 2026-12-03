@@ -200,7 +200,9 @@ class DataCollator(DefaultDataCollator):
         device = examples[0]["genes"].device
 
         max_ori_len = max(len(example["genes"]) for example in examples)
-        _max_length = self.max_length if max_ori_len >= self.max_length else max_ori_len
+        if self.use_chem_token:
+            max_ori_len += 1
+        _max_length = min(max_ori_len, self.max_length)
 
         padded_genes = []
         masked_exprs = []
