@@ -236,7 +236,9 @@ class DataCollator(DefaultDataCollator):
                         expressions[1:],
                     ),
                 )
-            raw_expressions = expressions.detach().clone()
+            # Transform a copy so reused inputs still contain their raw counts.
+            raw_expressions = expressions.detach()
+            expressions = expressions.clone()
             if self.do_binning:
                 expressions[self.keep_first_n_tokens :] = binning(
                     row=expressions[self.keep_first_n_tokens :],
