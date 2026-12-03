@@ -47,9 +47,12 @@ Specifying the HF_HOME variable to be a path on PVC (such as "/vevo/cache") is n
 cache doesn't blow up ephemeral storage when using a pod-based environment such as RunAI. 
 Keep in mind that the memory usage of this script will keep growing up to 1TB and then stabilize around there.
 
-The HF dataset format allows for quickly loading data into memory for training. 
-While this can be used directly when training locally, for cloud training we perform one additional step to convert the 
-dataset to compressed MDS shards.
+You can use the Arrow dataset for local training. To prepare compressed MDS shards for cloud training,
+first merge the Arrow chunks into the `train.dataset` and `valid.dataset` splits that the converter reads.
+
+```bash
+python concatenate_datasets.py <PATH TO DATASET YAML>
+```
 
 ## Step 4: Convert datasets to MDS format
 
