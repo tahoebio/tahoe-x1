@@ -25,6 +25,7 @@ def main(cfg: DictConfig):
         cfg.vocab.output_root,
         cfg.vocab.id_to_gene_output_file,
     )
+    os.makedirs(cfg.vocab.output_root or ".", exist_ok=True)
     with open(id_to_gene_path, "w") as f:
         json.dump(id_to_gene, f, indent=2)
     log.info(f"Gene to ID mapping saved to {id_to_gene_path}")
