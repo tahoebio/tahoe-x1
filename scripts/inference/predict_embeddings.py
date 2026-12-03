@@ -38,7 +38,7 @@ def predict_embeddings(cfg: DictConfig) -> None:
 
     # retrieve configuration parameters
     model_name = cfg.get("model_name", None)
-    cell_type_key = cfg.data.cell_type_key
+    cell_type_key = cfg.data.get("cell_type_key")
     gene_id_key = cfg.data.gene_id_key
     return_gene_embeddings = cfg.predict.get("return_gene_embeddings", False)
     batch_size = cfg.predict.get("batch_size", 64)
@@ -75,7 +75,8 @@ def predict_embeddings(cfg: DictConfig) -> None:
 
     log.info("Loading AnnData file…")
     adata = sc.read_h5ad(cfg.paths.adata_input)
-    adata = adata[~adata.obs[cell_type_key].isna(), :]
+    if cell_type_key is not None:
+        adata = adata[~adata.obs[cell_type_key].isna(), :]
 
     adata.var["id_in_vocab"] = [
         vocab[gene] if gene in vocab else -1 for gene in adata.var[gene_id_key]
