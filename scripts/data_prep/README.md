@@ -33,7 +33,7 @@ These could be added in a future release if needed for model training. Furthermo
 any information about replication structure (eg: plate, batch ).
 
 ## Step 2.4: Download and process scBasecamp data
-Follow the guide on the [arc-virtual-cell-atlas](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCamp/tutorial-py.ipynb) to 
+Follow the guide on the [arc-virtual-cell-atlas](https://github.com/ArcInstitute/arc-virtual-cell-atlas/blob/main/scBaseCount/tutorial-py.ipynb) to
 download the h5ad files from the arc-ctc-scbasecamp bucket. See `scbasecamp.yaml` for processing settings used for this dataset, 
 we filtered out cells with fewer than 20 genes and add metadata such as the srx_accession ID.
 
