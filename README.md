@@ -321,6 +321,9 @@ adata = predict_embeddings(cfg)
 cell_embeddings = adata.obsm["Tx1-70m"]
 ```
 
+Omit `data.cell_type_key` or set it to `null` in YAML to embed every cell.
+When you specify a column, cells with missing labels in that column are excluded.
+
 ### Extracting Gene Embeddings
 
 Set `return_gene_embeddings: True` in the configuration to extract gene-level representations.
