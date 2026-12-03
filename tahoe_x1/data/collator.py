@@ -318,24 +318,18 @@ class DataCollator(DefaultDataCollator):
         """Generate a random mask for expressions based on mlm probability."""
         device = expressions.device
 
-        # Calculate number of valid tokens (non-pad, non-keep_first_n_tokens)
-        pad_mask = expressions.eq(self.pad_value)
-        num_pad_genes = pad_mask.sum().item()
-        seq_len = expressions.shape[0]
-
-        valid_tokens = seq_len - num_pad_genes - self.keep_first_n_tokens
-        num_to_mask = int(valid_tokens * self.get_mlm_probability())
+        (valid_indices,) = torch.where(
+            expressions[self.keep_first_n_tokens :] != self.pad_value,
+        )
+        num_to_mask = int(len(valid_indices) * self.get_mlm_probability())
 
         # Create mask with all False initially
         mask = torch.zeros(expressions.shape, dtype=torch.bool, device=device)
 
         # Randomly select exactly num_to_mask indices from valid tokens
-        if num_to_mask > 0 and valid_tokens > 0:
-            indices = (
-                torch.randperm(valid_tokens, device=device)[:num_to_mask]
-                + self.keep_first_n_tokens
-            )
-            mask[indices] = True
+        if num_to_mask > 0:
+            indices = torch.randperm(len(valid_indices), device=device)[:num_to_mask]
+            mask[valid_indices[indices] + self.keep_first_n_tokens] = True
 
         return mask
 
