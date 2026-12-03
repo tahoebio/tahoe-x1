@@ -7,7 +7,7 @@ import torch
 from composer.core.data_spec import DataSpec
 from datasets import Dataset
 from omegaconf import DictConfig
-from scipy.sparse import csr_matrix
+from scipy.sparse import csc_array, csr_array, csr_matrix
 from streaming import Stream, StreamingDataLoader, StreamingDataset
 
 from tahoe_x1.data import DataCollator
@@ -151,7 +151,7 @@ def build_perturbation_dataloader(
 class CountDataset(torch.utils.data.Dataset):
     def __init__(
         self,
-        count_matrix: Union[np.ndarray, csr_matrix],
+        count_matrix: Union[np.ndarray, csr_matrix, csr_array, csc_array],
         gene_ids: np.ndarray,
         add_cls_token: bool = True,
         cls_token_id: Optional[int] = None,
@@ -159,8 +159,8 @@ class CountDataset(torch.utils.data.Dataset):
     ):
         """
         Args:
-            count_matrix (np.ndarray or csr_matrix): A 2D expression count matrix of shape (n_cells, n_genes).
-                If given as a dense NumPy array, it will be converted to sparse CSR format.
+            count_matrix: A 2D expression count matrix of shape (n_cells, n_genes).
+                Dense NumPy arrays and SciPy CSR or CSC arrays are converted to a CSR matrix.
             gene_ids (np.ndarray): Integer Gene IDs corresponding to gene names in the count matrix (n_genes,).
             add_cls_token (bool, optional): If True, a CLS token will be added at the beginning of each sample.
                 Defaults to True.
@@ -168,11 +168,11 @@ class CountDataset(torch.utils.data.Dataset):
             pad_value (float, optional): The expression value used for PAD tokens.
                 Required if add_cls_token is True.
         """
-        if isinstance(count_matrix, np.ndarray):
+        if isinstance(count_matrix, (np.ndarray, csr_array, csc_array)):
             count_matrix = csr_matrix(count_matrix)
         if not isinstance(count_matrix, csr_matrix):
             raise ValueError(
-                f"count_matrix must be either an np.ndarray or a scipy.sparse csr_matrix. found {type(count_matrix)}",
+                f"count_matrix must be a NumPy array, a CSR matrix, or a CSR/CSC sparse array. Found {type(count_matrix)}",
             )
         self.count_matrix = count_matrix
         self.gene_ids = gene_ids
